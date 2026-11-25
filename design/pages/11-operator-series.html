@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>系列管理 · 盲盒星球</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#7A4DFF;--primary-dark:#5B32D6;--primary-soft:#F1ECFF;
+  --accent:#FFB020;--legend:#FF5E9C;--ok:#22B07D;--warn:#F0A32B;--danger:#F0455F;--info:#5C8DF6;
+  --ink:#1E1B30;--text:#2B2542;--muted:#7B7594;--line:#EAE6F5;--bg:#F6F5FB;--surface:#fff;
+  --r:12px;--r-lg:16px;--pill:999px;
+  --shadow-sm:0 2px 8px rgba(40,26,90,.05);
+  --shadow:0 8px 26px rgba(40,26,90,.08);
+  --shadow-pop:0 16px 40px rgba(40,26,90,.16);
+}
+body{font-family:'HarmonyOS Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  font-size:14px;line-height:22px;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.mono{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+.muted{color:var(--muted)}
+svg{width:16px;height:16px;flex-shrink:0}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between}
+.grow{flex:1}
+.t12{font-size:12px}.t13{font-size:13px}.t16{font-size:16px;font-weight:600}
+.t20{font-size:20px;font-weight:600}.t26{font-size:26px;font-weight:600}
+/* 布局 */
+.app{display:flex;min-height:100vh}
+.side{width:232px;flex-shrink:0;padding:18px 0 64px;position:relative;color:#EDE9FF}
+.side.a{background:linear-gradient(180deg,#17142A,#201B38)}
+.side.o{background:linear-gradient(180deg,#2A1B4D,#3A2568)}
+.side.w{background:linear-gradient(180deg,#0F2A2B,#14383A)}
+.brand{display:flex;align-items:center;gap:9px;padding:0 18px 18px;font-weight:700;font-size:14px;color:#fff}
+.brand .mk{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;
+  background:rgba(255,255,255,.12)}
+.grp{font-size:11px;letter-spacing:.08em;color:rgba(237,233,255,.45);padding:14px 20px 6px}
+.nav{display:flex;align-items:center;gap:9px;height:42px;padding:0 20px;font-size:13.5px;
+  color:rgba(237,233,255,.76);border-left:3px solid transparent}
+.nav.on{background:rgba(255,255,255,.09);color:#fff;border-color:var(--accent)}
+.side.a .nav.on{border-color:#8A7BFF}
+.side.w .nav.on{border-color:#2FBF9C}
+.nav svg{width:16px;height:16px;opacity:.9}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;justify-content:space-between;padding:0 24px}
+.content{flex:1;padding:18px 24px 24px;overflow:auto}
+.crumb{font-size:13px;color:var(--muted)}
+/* 卡片 */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.card+.card{margin-top:16px}
+.card-head{height:52px;padding:0 18px;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;justify-content:space-between}
+.card-head h3{font-size:16px;font-weight:600}
+.card-body{padding:18px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* KPI */
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 16px;
+  box-shadow:var(--shadow-sm);position:relative}
+.kpi .t{font-size:13px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:600;margin-top:6px;font-family:'JetBrains Mono',monospace}
+.kpi .v span{font-size:12px;color:var(--muted);font-family:inherit;font-weight:400}
+.kpi .ic{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:9px;
+  display:grid;place-items:center;background:rgba(122,77,255,.1);color:var(--primary)}
+.kpi.warn .ic{background:rgba(240,163,43,.14);color:var(--warn)}
+.kpi.ok .ic{background:rgba(34,176,125,.12);color:var(--ok)}
+.kpi.danger .ic{background:rgba(240,69,95,.12);color:var(--danger)}
+/* 按钮 */
+.btn{height:34px;padding:0 18px;border-radius:10px;border:none;font-size:14px;cursor:pointer;
+  background:var(--primary);color:#fff;display:inline-flex;align-items:center;gap:6px}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+.btn.sm{height:28px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn.danger{background:var(--danger)}
+/* 表格 */
+table{width:100%;border-collapse:collapse}
+th{height:44px;background:#FAF9FE;color:var(--muted);font-size:13px;font-weight:500;text-align:left;padding:0 14px}
+th.r,td.r{text-align:right}
+td{height:48px;font-size:13.5px;padding:0 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FBFAFF}
+.thumb{width:48px;height:36px;border-radius:6px;background:linear-gradient(135deg,#EDE7FF,#DCD1FF);
+  display:grid;place-items:center;font-size:11px;color:#6C5CA8}
+/* 标签 */
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 10px;border-radius:999px;
+  font-size:12px;background:rgba(122,77,255,.1);color:var(--primary)}
+.tag.ok{background:rgba(34,176,125,.12);color:var(--ok)}
+.tag.warn{background:rgba(240,163,43,.14);color:#B77A12}
+.tag.danger{background:rgba(240,69,95,.12);color:var(--danger)}
+.tag.rare{background:rgba(255,176,32,.16);color:#B77A12}
+.tag.legend{background:rgba(255,94,156,.14);color:#D63B77}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+/* 分页 */
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:12px 18px;font-size:13px;color:var(--muted)}
+.pager b{min-width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-weight:500}
+.pager i{min-width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;
+  display:grid;place-items:center;font-style:normal}
+/* 门户 */
+.pnav{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;
+  background:linear-gradient(90deg,#1B1036,#3B1D6B 60%,#54268F);color:#fff}
+.pnav .links{display:flex;gap:26px;font-size:14px}
+.pnav .links a{color:rgba(255,255,255,.7);padding:4px 0;border-bottom:2px solid transparent}
+.pnav .links a.on{color:#fff;font-weight:600;border-color:var(--legend)}
+.hero{position:relative;overflow:hidden;padding:38px 48px 74px;color:#fff;
+  background:radial-gradient(900px 380px at 82% -30%,rgba(255,94,156,.45),transparent 60%),
+             radial-gradient(700px 320px at 12% 120%,rgba(255,176,32,.35),transparent 62%),
+             linear-gradient(115deg,#241048,#3D1C77 58%,#5B2AA0)}
+.hero h1{font-size:34px;line-height:48px;font-weight:700;letter-spacing:.02em}
+.hero p{margin-top:10px;color:rgba(255,255,255,.78);max-width:620px;line-height:24px}
+.wrap{max-width:1260px;margin:0 auto;padding:0 40px 44px}
+.lift{margin-top:-46px;position:relative;z-index:3}
+/* 盲盒卡 */
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.bcard{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:var(--shadow);transition:.2s}
+.bcard .ph{height:176px;display:grid;place-items:center;font-size:12px;color:#7A6BAA;
+  background:linear-gradient(140deg,#EFE9FF,#DED2FF 60%,#F6E6FF)}
+.bcard .bd{padding:12px 14px 14px}
+.bcard .nm{font-size:14px;font-weight:600;line-height:21px;height:42px;overflow:hidden}
+.bcard .meta{display:flex;align-items:baseline;justify-content:space-between;margin-top:9px}
+.price{color:#D6336C;font-size:17px;font-weight:600;font-family:'JetBrains Mono',monospace}
+/* 概率条 */
+.pbar{height:6px;border-radius:3px;background:#EFEBFA;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#7A4DFF,#A78BFA)}
+.figcard{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;position:relative}
+.figcard.rare{border-color:rgba(255,176,32,.7);background:linear-gradient(180deg,#FFFCF3,#fff)}
+.figcard.legend{border:1.5px solid rgba(255,94,156,.75);background:linear-gradient(180deg,#FFF5FA,#fff);
+  box-shadow:0 0 0 2px rgba(255,94,156,.12),0 0 22px rgba(255,94,156,.18)}
+.figcard .im{height:120px;border-radius:10px;display:grid;place-items:center;font-size:11px;color:#7A6BAA;
+  background:linear-gradient(140deg,#F0EAFF,#DFD3FF)}
+.figcard .nm{font-size:13px;font-weight:600;margin-top:9px}
+/* 登录 */
+.login{min-height:100vh;display:flex;background:#1B1036}
+.login .left{flex:1;position:relative;padding:56px;display:flex;flex-direction:column;justify-content:space-between;
+  color:#fff;background:
+   radial-gradient(700px 400px at 70% 15%,rgba(255,94,156,.42),transparent 62%),
+   radial-gradient(600px 360px at 20% 90%,rgba(255,176,32,.36),transparent 60%),
+   linear-gradient(160deg,#241048,#431F80)}
+.login .left:before{content:'';position:absolute;inset:0;background:rgba(20,10,45,.28)}
+.login .left>*{position:relative;z-index:2}
+.login .left h1{font-size:36px;line-height:50px;font-weight:700;letter-spacing:.04em}
+.login .left p{margin-top:14px;color:rgba(255,255,255,.76);max-width:470px;line-height:26px}
+.login .right{width:520px;background:#FFFDFF;display:flex;align-items:center;justify-content:center;padding:44px}
+.login .form{width:340px}
+.login h2{font-size:22px}
+.login .sub{font-size:13px;color:var(--muted);margin:6px 0 24px}
+.ipt{height:42px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;
+  gap:8px;padding:0 12px;color:var(--muted);margin-bottom:14px;background:#fff}
+.ipt.focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(122,77,255,.16)}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.demo div{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px;color:var(--muted)}
+.demo b{display:block;font-size:12.5px;color:var(--text);margin-bottom:2px}
+/* 图表占位 */
+.chart{height:100%;min-height:150px;border-radius:10px;display:grid;place-items:center;
+  background:repeating-linear-gradient(0deg,#FBFAFF,#FBFAFF 1px,#F3F0FB 1px,#F3F0FB 28px);color:#B4ADCB;font-size:12px}
+.dash{display:flex;flex-direction:column;gap:14px}
+.dash .charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dash .charts .card .card-head{height:44px}
+.dash .charts .card .card-body{height:186px;padding:8px 12px}
+/* 星芒装饰 */
+.spark{position:absolute;width:8px;height:8px;background:var(--accent);border-radius:50%;
+  box-shadow:0 0 14px var(--accent)}
+</style></head>
+<body><div class="app">
+<aside class="side o"><div class="brand"><span class="mk">运</span>盲盒星球 · 运营台</div><div class="grp">工作台</div><a class="nav" href="10-operator-board.html"><svg><use href="../../icons.svg#i-dashboard"/></svg>运营看板</a><div class="grp">盲池配置</div><a class="nav on" href="11-operator-series.html"><svg><use href="../../icons.svg#i-box"/></svg>系列管理</a><a class="nav" href="operator-figures.html"><svg><use href="../../icons.svg#i-grid"/></svg>款式与概率</a><div class="grp">风控</div><a class="nav" href="12-operator-probability.html"><svg><use href="../../icons.svg#i-percent"/></svg>概率核对</a><div class="grp">交易</div><a class="nav" href="operator-exchanges.html"><svg><use href="../../icons.svg#i-swap"/></svg>兑换审核</a><a class="nav" href="operator-orders.html"><svg><use href="../../icons.svg#i-cart"/></svg>端盒订单</a></aside>
+<div class="main">
+  <div class="topbar">
+    <div class="crumb">盲池配置 / 系列管理</div>
+    <div class="row">
+      <span class="tag">运营</span>
+      <div class="thumb" style="width:30px;height:30px;border-radius:50%">头像</div>
+      <span class="t13">林知夏</span>
+      <a class="t13 muted" href="#">退出</a>
+    </div>
+  </div>
+  <div class="content"><div class="card">
+  <div class="card-head"><h3>盲盒系列</h3>
+    <div class="row"><div class="ipt" style="height:34px;margin:0;width:200px">搜索系列名</div>
+      <select class="ipt" style="height:34px;margin:0;width:220px;color:var(--muted)">
+        <option>全部状态</option><option>在售</option><option>下架</option></select>
+      <a class="btn sm" href="#">查询</a>
+      <a class="btn sm" style="background:var(--primary)" href="#">+ 新建系列</a></div></div>
+  <table><thead><tr><th>系列</th><th class="r">单抽价</th><th class="r">端盒价</th>
+    <th class="r">概率合计</th><th class="r">总库存</th><th>状态</th><th>创建时间</th>
+    <th class="r">操作</th></tr></thead><tbody><tr><td><div class="row"><div class="thumb"></div>
+    <div><div>星球漫游者</div><div class="t12 muted">12 款 · 隐藏 1 款</div></div></div></td>
+  <td class="r mono">¥59.00</td><td class="r mono">¥672.00</td><td class="r mono">1000‰</td>
+  <td class="r mono">4,286</td>
+  <td><span class="tag ok"><span class="dot"></span>在售</span></td>
+  <td class="mono">2026-05-18 10:20</td>
+  <td class="r"><a class="t13" style="color:var(--primary)" href="#">编辑</a>
+    <a class="t13" style="color:var(--primary);margin-left:10px" href="11-operator-series.html">款式</a>
+    <a class="t13" style="color:var(--danger);margin-left:10px" href="#">下架</a></td></tr><tr><td><div class="row"><div class="thumb"></div>
+    <div><div>森林小精灵</div><div class="t12 muted">10 款 · 隐藏 1 款</div></div></div></td>
+  <td class="r mono">¥49.00</td><td class="r mono">¥529.00</td><td class="r mono">1000‰</td>
+  <td class="r mono">2,914</td>
+  <td><span class="tag ok"><span class="dot"></span>在售</span></td>
+  <td class="mono">2026-06-02 14:11</td>
+  <td class="r"><a class="t13" style="color:var(--primary)" href="#">编辑</a>
+    <a class="t13" style="color:var(--primary);margin-left:10px" href="11-operator-series.html">款式</a>
+    <a class="t13" style="color:var(--danger);margin-left:10px" href="#">下架</a></td></tr><tr><td><div class="row"><div class="thumb"></div>
+    <div><div>赛博猫猫</div><div class="t12 muted">12 款 · 隐藏 1 款</div></div></div></td>
+  <td class="r mono">¥69.00</td><td class="r mono">¥790.00</td><td class="r mono">1000‰</td>
+  <td class="r mono">3,570</td>
+  <td><span class="tag ok"><span class="dot"></span>在售</span></td>
+  <td class="mono">2026-06-24 09:32</td>
+  <td class="r"><a class="t13" style="color:var(--primary)" href="#">编辑</a>
+    <a class="t13" style="color:var(--primary);margin-left:10px" href="11-operator-series.html">款式</a>
+    <a class="t13" style="color:var(--danger);margin-left:10px" href="#">下架</a></td></tr><tr><td><div class="row"><div class="thumb"></div>
+    <div><div>甜品星球</div><div class="t12 muted">8 款 · 隐藏 1 款</div></div></div></td>
+  <td class="r mono">¥45.00</td><td class="r mono">¥410.00</td><td class="r mono">1000‰</td>
+  <td class="r mono">1,206</td>
+  <td><span class="tag ok"><span class="dot"></span>在售</span></td>
+  <td class="mono">2026-07-08 16:45</td>
+  <td class="r"><a class="t13" style="color:var(--primary)" href="#">编辑</a>
+    <a class="t13" style="color:var(--primary);margin-left:10px" href="11-operator-series.html">款式</a>
+    <a class="t13" style="color:var(--danger);margin-left:10px" href="#">下架</a></td></tr><tr><td><div class="row"><div class="thumb"></div>
+    <div><div>深海秘境</div><div class="t12 muted">10 款 · 隐藏 1 款</div></div></div></td>
+  <td class="r mono">¥55.00</td><td class="r mono">¥620.00</td><td class="r mono">1000‰</td>
+  <td class="r mono">2,088</td>
+  <td><span class="tag ok"><span class="dot"></span>在售</span></td>
+  <td class="mono">2026-07-30 11:05</td>
+  <td class="r"><a class="t13" style="color:var(--primary)" href="#">编辑</a>
+    <a class="t13" style="color:var(--primary);margin-left:10px" href="11-operator-series.html">款式</a>
+    <a class="t13" style="color:var(--danger);margin-left:10px" href="#">下架</a></td></tr><tr><td><div class="row"><div class="thumb"></div>
+    <div><div>复古街机厅</div><div class="t12 muted">12 款 · 隐藏 1 款</div></div></div></td>
+  <td class="r mono">¥75.00</td><td class="r mono">¥859.00</td><td class="r mono">1000‰</td>
+  <td class="r mono">3,144</td>
+  <td><span class="tag ok"><span class="dot"></span>在售</span></td>
+  <td class="mono">2026-08-12 15:20</td>
+  <td class="r"><a class="t13" style="color:var(--primary)" href="#">编辑</a>
+    <a class="t13" style="color:var(--primary);margin-left:10px" href="11-operator-series.html">款式</a>
+    <a class="t13" style="color:var(--danger);margin-left:10px" href="#">下架</a></td></tr><tr><td><div class="row"><div class="thumb"></div>
+    <div><div>云朵动物园</div><div class="t12 muted">8 款 · 隐藏 1 款</div></div></div></td>
+  <td class="r mono">¥39.00</td><td class="r mono">¥359.00</td><td class="r mono">1000‰</td>
+  <td class="r mono">1,842</td>
+  <td><span class="tag ok"><span class="dot"></span>在售</span></td>
+  <td class="mono">2026-09-01 10:00</td>
+  <td class="r"><a class="t13" style="color:var(--primary)" href="#">编辑</a>
+    <a class="t13" style="color:var(--primary);margin-left:10px" href="11-operator-series.html">款式</a>
+    <a class="t13" style="color:var(--danger);margin-left:10px" href="#">下架</a></td></tr><tr><td><div class="row"><div class="thumb"></div>
+    <div><div>国风瑞兽</div><div class="t12 muted">12 款 · 隐藏 1 款</div></div></div></td>
+  <td class="r mono">¥89.00</td><td class="r mono">¥1,020.00</td><td class="r mono">1000‰</td>
+  <td class="r mono">4,012</td>
+  <td><span class="tag ok"><span class="dot"></span>在售</span></td>
+  <td class="mono">2026-09-20 13:38</td>
+  <td class="r"><a class="t13" style="color:var(--primary)" href="#">编辑</a>
+    <a class="t13" style="color:var(--primary);margin-left:10px" href="11-operator-series.html">款式</a>
+    <a class="t13" style="color:var(--danger);margin-left:10px" href="#">下架</a></td></tr><tr><td><div class="row"><div class="thumb"></div>
+    <div><div>午夜便利店</div><div class="t12 muted">10 款 · 隐藏 1 款</div></div></div></td>
+  <td class="r mono">¥65.00</td><td class="r mono">¥740.00</td><td class="r mono">1000‰</td>
+  <td class="r mono">0</td>
+  <td><span class="tag danger"><span class="dot"></span>下架</span></td>
+  <td class="mono">2026-04-11 09:15</td>
+  <td class="r"><a class="t13" style="color:var(--primary)" href="#">编辑</a>
+    <a class="t13" style="color:var(--primary);margin-left:10px" href="11-operator-series.html">款式</a>
+    <a class="t13" style="color:var(--danger);margin-left:10px" href="#">下架</a></td></tr></tbody></table>
+  <div class="pager">共 9 条 <i>1</i><b>1</b></div>
+</div></div>
+</div></div></body></html>
